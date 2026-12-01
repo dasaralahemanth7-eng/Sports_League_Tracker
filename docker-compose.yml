@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sports_league_pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sports_league
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./sql/postgresql/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+
+  app:
+    build: .
+    container_name: sports_league_app
+    depends_on:
+      - postgres
+    environment:
+      APP_HOST: 0.0.0.0
+      APP_PORT: 8000
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/sports_league
+      JWT_SECRET: sports-league-pbl-secret-key-2026
+    ports:
+      - "8000:8000"
+
+volumes:
+  pg_data:
